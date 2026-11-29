@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Кабінет власника</title><style>body{font-family:sans-serif;max-width:860px;margin:20px auto;padding:0 12px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px;text-align:left}.err{color:#b00020}.ok{color:#1b7f2a}label{display:block;margin:8px 0 2px}input,textarea{width:100%;box-sizing:border-box;padding:6px}nav a{margin-right:12px}.actions form{display:inline-block;margin:4px 8px 4px 0}.actions input{width:auto}.box{border:1px solid #ccc;padding:8px 12px;margin:12px 0}</style></head>
+<body>
+<nav><a th:href="@{/tenders}">Тендери</a><a th:href="@{/tenders/new}">Створити тендер</a><a th:href="@{/owner}">Кабінет власника</a><a th:href="@{/beans}">Біни</a></nav>
+<h1>Кабінет власника тендеру</h1>
+<p class="ok" th:if="${success}" th:text="${success}"></p>
+<p class="err" th:if="${error}" th:text="${error}"></p>
+<form th:action="@{/owner}" method="get">
+    <label>Ваше ім'я</label>
+    <input type="text" name="owner" th:value="${owner}" required>
+    <p><button type="submit">Показати мої тендери</button></p>
+</form>
+<p th:if="${tenders != null and #lists.isEmpty(tenders)}">У вас ще немає тендерів.</p>
+<table th:if="${tenders != null and !#lists.isEmpty(tenders)}">
+    <tr><th>Назва</th><th>Стан</th><th>Бюджет</th><th>Дедлайн</th><th></th></tr>
+    <tr th:each="t : ${tenders}">
+        <td th:text="${t.title}">Назва</td>
+        <td th:text="${t.status.label}">Стан</td>
+        <td th:text="${t.budget}">0</td>
+        <td th:text="${t.deadline}">2026-01-01</td>
+        <td><a th:href="@{/owner/tenders/{id}(id=${t.id}, owner=${owner})}">Керувати</a></td>
+    </tr>
+</table>
+</body>
+</html>
