@@ -1,0 +1,21 @@
+$kind: http-request
+name: 10. GET список - фільтри + сортування (200)
+url: "{{baseUrl}}/api/tenders?status=ACTIVE&minBudget=100000&maxBudget=2000000&sortBy=budget&order=desc&size=10"
+method: GET
+queryParams:
+  status: ACTIVE
+  minBudget: "100000"
+  maxBudget: "2000000"
+  sortBy: budget
+  order: desc
+  size: "10"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 200", () => pm.response.to.have.status(200));
+      const c = pm.response.json().content;
+      pm.test("Усі ACTIVE", () => c.forEach(t => pm.expect(t.status).to.eql("ACTIVE")));
+      pm.test("Бюджет у діапазоні", () => c.forEach(t => pm.expect(t.budget).to.be.within(100000, 2000000)));
+      pm.test("Сортування за budget desc", () => { for (let i = 1; i < c.length; i++) pm.expect(c[i-1].budget).to.be.at.least(c[i].budget); });
+    language: text/javascript
+order: 10000

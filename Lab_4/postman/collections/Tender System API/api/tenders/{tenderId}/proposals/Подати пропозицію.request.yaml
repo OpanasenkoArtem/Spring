@@ -1,0 +1,66 @@
+$kind: http-request
+description: Створює пропозицію до тендеру й видає їй реєстраційний номер. Пропозиції приймає лише активний тендер (стан ACTIVE, дедлайн не минув). Хазяїн не може подавати пропозицію на власний тендер.
+url: "{{baseUrl}}/api/tenders/:tenderId/proposals"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: "*/*"
+pathVariables:
+  - key: tenderId
+    value: "1"
+    disabled: false
+    description: Ідентифікатор тендеру
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      }
+body:
+  type: json
+  content: |-
+    {
+      "amount": 1400000,
+      "bidderName": "ТОВ «Техно»",
+      "message": "Доставка включена"
+    }
+  $type: |-
+    {
+      "description": "Дані для подання тендерної пропозиції",
+      "type": "object",
+      "properties": {
+        "bidderName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100,
+          "example": "ТОВ «Техно»",
+          "description": "Ім'я учасника"
+        },
+        "amount": {
+          "type": "number",
+          "example": 1400000,
+          "description": "Запропонована сума, строго більша за нуль"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000,
+          "example": "Доставка включена",
+          "description": "Коментар (необов'язково)"
+        }
+      },
+      "required": [
+        "amount",
+        "bidderName"
+      ]
+    }
+settings: {}
+examples: ./.resources/Подати пропозицію.resources/examples
+order: 2000

@@ -1,0 +1,28 @@
+$kind: http-request
+description: Видаляє тендер разом з усіма його пропозиціями. Повторне видалення повертає 404.
+url: "{{baseUrl}}/api/tenders/:id"
+method: DELETE
+pathVariables:
+  - key: id
+    value: "1"
+    disabled: false
+    description: Ідентифікатор тендеру
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      }
+body:
+  type: text
+  content: ""
+settings: {}
+examples: ./.resources/Видалити тендер.resources/examples
+order: 3000

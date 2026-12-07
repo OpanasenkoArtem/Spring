@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tenders/1/proposals"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 200", () => pm.response.to.have.status(200));
+      pm.test("Масив і містить створену", () => { const a = pm.response.json(); pm.expect(a).to.be.an("array"); pm.expect(a.map(p => p.id)).to.include(Number(pm.collectionVariables.get("proposalId"))); });
+    language: text/javascript
+order: 6000

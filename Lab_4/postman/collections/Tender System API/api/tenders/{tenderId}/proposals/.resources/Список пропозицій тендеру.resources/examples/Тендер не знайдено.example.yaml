@@ -1,0 +1,80 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/tenders/:tenderId/proposals"
+  method: GET
+  headers:
+    Accept: "*/*"
+  pathVariables:
+    - key: tenderId
+      value: "1"
+      disabled: false
+      description: Ідентифікатор тендеру
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 404
+  statusText: Not Found
+  headers:
+    Content-Type: "*/*"
+  body:
+    type: text
+    content: |-
+      [
+        {
+          "id": 1,
+          "tenderId": 1,
+          "bidderName": "string",
+          "amount": 8111.003151672281,
+          "message": "string",
+          "referenceCode": "PRP-1A2B3C4D"
+        },
+        {
+          "id": 1,
+          "tenderId": 1,
+          "bidderName": "string",
+          "amount": 332.33040231903874,
+          "message": "string",
+          "referenceCode": "PRP-1A2B3C4D"
+        }
+      ]
+    $type: |-
+      {
+        "type": "array",
+        "items": {
+          "description": "Тендерна пропозиція у відповіді сервера",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "example": 1,
+              "description": "Ідентифікатор пропозиції",
+              "format": "int64"
+            },
+            "tenderId": {
+              "type": "integer",
+              "example": 1,
+              "description": "Ідентифікатор тендеру",
+              "format": "int64"
+            },
+            "bidderName": {
+              "type": "string",
+              "description": "Ім'я учасника"
+            },
+            "amount": {
+              "type": "number",
+              "description": "Сума пропозиції"
+            },
+            "message": {
+              "type": "string",
+              "description": "Коментар"
+            },
+            "referenceCode": {
+              "type": "string",
+              "example": "PRP-1A2B3C4D",
+              "description": "Реєстраційний номер пропозиції"
+            }
+          }
+        }
+      }
+order: 2000

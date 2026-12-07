@@ -1,0 +1,30 @@
+$kind: http-request
+description: Повертає всі пропозиції, подані до вказаного тендеру, у порядку подання.
+url: "{{baseUrl}}/api/tenders/:tenderId/proposals"
+method: GET
+headers:
+  Accept: "*/*"
+pathVariables:
+  - key: tenderId
+    value: "1"
+    disabled: false
+    description: Ідентифікатор тендеру
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      }
+body:
+  type: text
+  content: ""
+settings: {}
+examples: ./.resources/Список пропозицій тендеру.resources/examples
+order: 1000

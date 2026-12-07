@@ -1,0 +1,145 @@
+$kind: http-request
+description: Повертає сторінку тендерів усіх станів. Підтримує пошук за ключовими словами (кожне слово має бути в назві або описі), фільтри за станом, хазяїном, діапазонами бюджету та дедлайну, сортування й пагінацію. Усі фільтри комбінуються через логічне «І».
+url: "{{baseUrl}}/api/tenders?q=ноутбуків&status=ACTIVE&ownerName=ФІОТ&minBudget=100000&maxBudget=2000000&deadlineFrom=2026-12-01&deadlineTo=2027-12-31&page=0&size=10&sortBy=budget&order=desc"
+method: GET
+headers:
+  Accept: "*/*"
+queryParams:
+  - key: q
+    value: ноутбуків
+    disabled: false
+    description: Ключові слова через пробіл
+    $type: string
+  - key: status
+    value: ACTIVE
+    disabled: false
+    description: Фільтр за станом
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "ACTIVE",
+              "STOPPED"
+            ]
+          }
+        }
+      }
+  - key: ownerName
+    value: ФІОТ
+    disabled: false
+    description: Фільтр за хазяїном (без урахування регістру)
+    $type: string
+  - key: minBudget
+    value: "100000"
+    disabled: false
+    description: Мінімальний бюджет (включно)
+    $type: number
+  - key: maxBudget
+    value: "2000000"
+    disabled: false
+    description: Максимальний бюджет (включно)
+    $type: number
+  - key: deadlineFrom
+    value: 2026-12-01
+    disabled: false
+    description: Дедлайн не раніше за дату (yyyy-MM-dd)
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      }
+  - key: deadlineTo
+    value: 2027-12-31
+    disabled: false
+    description: Дедлайн не пізніше за дату (yyyy-MM-dd)
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      }
+  - key: page
+    value: "0"
+    disabled: false
+    description: Номер сторінки, починаючи з 0
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32",
+            "default": 0
+          }
+        }
+      }
+  - key: size
+    value: "10"
+    disabled: false
+    description: Розмір сторінки, 1..100
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32",
+            "default": 10
+          }
+        }
+      }
+  - key: sortBy
+    value: budget
+    disabled: false
+    description: Поле сортування
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "enum": [
+              "id",
+              "title",
+              "budget",
+              "deadline"
+            ]
+          }
+        }
+      }
+  - key: order
+    value: desc
+    disabled: false
+    description: Напрям сортування
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ]
+          }
+        }
+      }
+body:
+  type: text
+  content: ""
+settings: {}
+examples: ./.resources/Список тендерів.resources/examples
+order: 2000

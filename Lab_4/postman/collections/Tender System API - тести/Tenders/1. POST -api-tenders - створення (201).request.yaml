@@ -1,0 +1,26 @@
+$kind: http-request
+name: 1. POST /api/tenders - створення (201)
+url: "{{baseUrl}}/api/tenders"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "title": "REST тендер: проєктори",
+      "description": "10 проєкторів",
+      "ownerName": "Art",
+      "budget": 250000,
+      "deadline": "{{deadline}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 201", () => pm.response.to.have.status(201));
+      pm.test("Є заголовок Location", () => pm.response.to.have.header("Location"));
+      const j = pm.response.json();
+      pm.test("Нова чернетка", () => { pm.expect(j.status).to.eql("DRAFT"); pm.expect(j.acceptingProposals).to.eql(false); pm.expect(j.title).to.eql("REST тендер: проєктори"); });
+      pm.collectionVariables.set("tenderId", j.id);
+    language: text/javascript
+order: 1000

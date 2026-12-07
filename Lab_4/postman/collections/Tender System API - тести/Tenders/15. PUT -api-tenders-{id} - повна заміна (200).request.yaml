@@ -1,0 +1,23 @@
+$kind: http-request
+name: 15. PUT /api/tenders/{id} - повна заміна (200)
+url: "{{baseUrl}}/api/tenders/{{tenderId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "title": "Замінена назва",
+      "description": "10 проєкторів",
+      "ownerName": "Art",
+      "budget": 300000,
+      "deadline": "{{deadline}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 200", () => pm.response.to.have.status(200));
+      pm.test("Дані замінено", () => { const j = pm.response.json(); pm.expect(j.title).to.eql("Замінена назва"); pm.expect(j.budget).to.eql(300000); });
+    language: text/javascript
+order: 15000

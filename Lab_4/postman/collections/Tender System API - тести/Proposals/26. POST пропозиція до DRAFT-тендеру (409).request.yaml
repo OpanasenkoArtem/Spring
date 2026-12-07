@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tenders/{{tenderId}}/proposals"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "bidderName": "ТОВ Техно",
+      "amount": 1000
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 409", () => pm.response.to.have.status(409));
+      pm.test("Формат помилки problem+json", () => { pm.expect(pm.response.headers.get("Content-Type")).to.include("json"); const j = pm.response.json(); pm.expect(j.status).to.eql(409); pm.expect(j.detail).to.be.a("string"); });
+    language: text/javascript
+order: 1000

@@ -1,0 +1,179 @@
+$kind: http-example
+name: Сторінку результатів отримано (може бути порожньою)
+request:
+  url: "{{baseUrl}}/api/tenders?q=ноутбуків&status=ACTIVE&ownerName=ФІОТ&minBudget=100000&maxBudget=2000000&deadlineFrom=2026-12-01&deadlineTo=2027-12-31&page=0&size=10&sortBy=budget&order=desc"
+  method: GET
+  headers:
+    Accept: "*/*"
+  queryParams:
+    - key: q
+      value: ноутбуків
+      disabled: false
+      description: Ключові слова через пробіл
+    - key: status
+      value: ACTIVE
+      disabled: false
+      description: Фільтр за станом
+    - key: ownerName
+      value: ФІОТ
+      disabled: false
+      description: Фільтр за хазяїном (без урахування регістру)
+    - key: minBudget
+      value: "100000"
+      disabled: false
+      description: Мінімальний бюджет (включно)
+    - key: maxBudget
+      value: "2000000"
+      disabled: false
+      description: Максимальний бюджет (включно)
+    - key: deadlineFrom
+      value: 2026-12-01
+      disabled: false
+      description: Дедлайн не раніше за дату (yyyy-MM-dd)
+    - key: deadlineTo
+      value: 2027-12-31
+      disabled: false
+      description: Дедлайн не пізніше за дату (yyyy-MM-dd)
+    - key: page
+      value: "0"
+      disabled: false
+      description: Номер сторінки, починаючи з 0
+    - key: size
+      value: "10"
+      disabled: false
+      description: Розмір сторінки, 1..100
+    - key: sortBy
+      value: budget
+      disabled: false
+      description: Поле сортування
+    - key: order
+      value: desc
+      disabled: false
+      description: Напрям сортування
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: "*/*"
+  body:
+    type: text
+    content: |-
+      {
+        "content": [
+          {
+            "id": 1,
+            "title": "string",
+            "description": "string",
+            "ownerName": "string",
+            "budget": 4520.8005722597545,
+            "deadline": "1952-09-22",
+            "status": "ACTIVE",
+            "shareUrl": "string",
+            "acceptingProposals": true
+          },
+          {
+            "id": 1,
+            "title": "string",
+            "description": "string",
+            "ownerName": "string",
+            "budget": 3975.7303712790726,
+            "deadline": "2013-09-04",
+            "status": "ACTIVE",
+            "shareUrl": "string",
+            "acceptingProposals": true
+          }
+        ],
+        "page": 0,
+        "size": 10,
+        "totalElements": 4,
+        "totalPages": 1
+      }
+    $type: |-
+      {
+        "description": "Сторінка результатів",
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "description": "Елементи поточної сторінки",
+            "items": {
+              "description": "Тендер у відповіді сервера",
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "example": 1,
+                  "description": "Ідентифікатор",
+                  "format": "int64"
+                },
+                "title": {
+                  "type": "string",
+                  "description": "Назва"
+                },
+                "description": {
+                  "type": "string",
+                  "description": "Опис"
+                },
+                "ownerName": {
+                  "type": "string",
+                  "description": "Хазяїн тендеру"
+                },
+                "budget": {
+                  "type": "number",
+                  "description": "Бюджет"
+                },
+                "deadline": {
+                  "type": "string",
+                  "description": "Дедлайн",
+                  "format": "date"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "DRAFT",
+                    "ACTIVE",
+                    "STOPPED"
+                  ],
+                  "description": "Стан тендеру (лише для читання)"
+                },
+                "shareUrl": {
+                  "type": "string",
+                  "description": "Посилання для поширення, якщо хазяїн його згенерував"
+                },
+                "acceptingProposals": {
+                  "type": "boolean",
+                  "description": "Чи приймає тендер пропозиції зараз (стан ACTIVE і дедлайн не минув)"
+                }
+              }
+            }
+          },
+          "page": {
+            "type": "integer",
+            "example": 0,
+            "description": "Номер сторінки (з 0)",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "example": 10,
+            "description": "Розмір сторінки",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "example": 4,
+            "description": "Загальна кількість елементів після фільтрації",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "example": 1,
+            "description": "Загальна кількість сторінок",
+            "format": "int32"
+          }
+        }
+      }
+order: 1000

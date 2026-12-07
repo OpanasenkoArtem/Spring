@@ -1,0 +1,83 @@
+$kind: http-request
+description: Замінює всі редаговані поля тендеру (title, description, ownerName, budget, deadline). Усі обов'язкові поля мають бути передані. Стан, посилання для поширення та пропозиції не змінюються. Дедлайн перевіряється на «не в минулому» лише якщо його змінюють.
+url: "{{baseUrl}}/api/tenders/:id"
+method: PUT
+headers:
+  Content-Type: application/json
+  Accept: "*/*"
+pathVariables:
+  - key: id
+    value: "1"
+    disabled: false
+    description: Ідентифікатор тендеру
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      }
+body:
+  type: json
+  content: |-
+    {
+      "budget": 250000,
+      "deadline": "2027-01-31",
+      "ownerName": "ФІОТ",
+      "title": "Закупівля проєкторів",
+      "description": "10 проєкторів для аудиторій, гарантія 2 роки"
+    }
+  $type: |-
+    {
+      "description": "Дані тендеру, які задає клієнт (створення, повна заміна, а також документ, до якого застосовується PATCH)",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "example": "Закупівля проєкторів",
+          "description": "Назва тендеру"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000,
+          "example": "10 проєкторів для аудиторій, гарантія 2 роки",
+          "description": "Опис тендеру (необов'язково)"
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100,
+          "example": "ФІОТ",
+          "description": "Ім'я хазяїна тендеру"
+        },
+        "budget": {
+          "type": "number",
+          "example": 250000,
+          "description": "Бюджет, строго більший за нуль"
+        },
+        "deadline": {
+          "type": "string",
+          "example": "2027-01-31",
+          "description": "Дедлайн у форматі ISO-8601 (yyyy-MM-dd); при створенні не може бути в минулому",
+          "format": "date"
+        }
+      },
+      "required": [
+        "budget",
+        "deadline",
+        "ownerName",
+        "title"
+      ]
+    }
+settings: {}
+examples: ./.resources/Повністю замінити тендер.resources/examples
+order: 2000

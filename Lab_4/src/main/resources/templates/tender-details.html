@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title th:text="${tender.title}">Тендер</title><style>body{font-family:sans-serif;max-width:860px;margin:20px auto;padding:0 12px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px;text-align:left}.err{color:#b00020}.ok{color:#1b7f2a}label{display:block;margin:8px 0 2px}input,textarea{width:100%;box-sizing:border-box;padding:6px}nav a{margin-right:12px}.actions form{display:inline-block;margin:4px 8px 4px 0}.actions input{width:auto}.box{border:1px solid #ccc;padding:8px 12px;margin:12px 0}</style></head>
+<body>
+<nav><a th:href="@{/tenders}">Тендери</a><a th:href="@{/tenders/new}">Створити тендер</a><a th:href="@{/owner}">Кабінет власника</a><a th:href="@{/beans}">Біни</a></nav>
+<h1 th:text="${tender.title}">Назва</h1>
+<p th:text="${tender.description} ?: 'Опис відсутній'">Опис</p>
+<p>Власник: <b th:text="${tender.ownerName}"></b> | Бюджет: <b th:text="${tender.budget}"></b> |
+   Дедлайн: <b th:text="${tender.deadline}"></b> |
+   Стан: <b th:text="${active} ? 'Активний' : 'Не приймає пропозицій'"></b></p>
+
+<p class="ok" th:if="${success}" th:text="${success}"></p>
+<p class="err" th:if="${error}" th:text="${error}"></p>
+
+<div th:if="${active}">
+    <h2>Подати пропозицію</h2>
+    <form th:action="@{/tenders/{id}/proposals(id=${tender.id})}" method="post">
+        <label>Ваше ім'я</label><input type="text" name="bidderName" required>
+        <label>Сума</label><input type="number" name="amount" min="1" step="0.01" required>
+        <label>Коментар</label><textarea name="message" rows="3"></textarea>
+        <p><button type="submit">Надіслати</button></p>
+    </form>
+</div>
+<p th:unless="${active}">Цей тендер зараз не приймає пропозицій.</p>
+</body>
+</html>

@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tenders/{{tenderId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "title": "Лише назва"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 422", () => pm.response.to.have.status(422));
+      pm.test("Формат помилки problem+json", () => { pm.expect(pm.response.headers.get("Content-Type")).to.include("json"); const j = pm.response.json(); pm.expect(j.status).to.eql(422); pm.expect(j.detail).to.be.a("string"); });
+    language: text/javascript
+order: 16000

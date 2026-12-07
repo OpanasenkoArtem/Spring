@@ -1,0 +1,89 @@
+$kind: http-example
+name: Тіло запиту не є коректним JSON або містить значення неправильного типу/формату
+request:
+  url: "{{baseUrl}}/api/tenders"
+  method: POST
+  headers:
+    Content-Type: application/json
+    Accept: "*/*"
+  body:
+    type: json
+    content: |-
+      {
+        "budget": 250000,
+        "deadline": "2027-01-31",
+        "ownerName": "ФІОТ",
+        "title": "Закупівля проєкторів",
+        "description": "10 проєкторів для аудиторій, гарантія 2 роки"
+      }
+response:
+  statusCode: 400
+  statusText: Bad Request
+  headers:
+    Content-Type: "*/*"
+  body:
+    type: text
+    content: |-
+      {
+        "id": 1,
+        "title": "string",
+        "description": "string",
+        "ownerName": "string",
+        "budget": 461.3973021029305,
+        "deadline": "1982-07-05",
+        "status": "STOPPED",
+        "shareUrl": "string",
+        "acceptingProposals": false
+      }
+    $type: |-
+      {
+        "description": "Тендер у відповіді сервера",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1,
+            "description": "Ідентифікатор",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string",
+            "description": "Назва"
+          },
+          "description": {
+            "type": "string",
+            "description": "Опис"
+          },
+          "ownerName": {
+            "type": "string",
+            "description": "Хазяїн тендеру"
+          },
+          "budget": {
+            "type": "number",
+            "description": "Бюджет"
+          },
+          "deadline": {
+            "type": "string",
+            "description": "Дедлайн",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "ACTIVE",
+              "STOPPED"
+            ],
+            "description": "Стан тендеру (лише для читання)"
+          },
+          "shareUrl": {
+            "type": "string",
+            "description": "Посилання для поширення, якщо хазяїн його згенерував"
+          },
+          "acceptingProposals": {
+            "type": "boolean",
+            "description": "Чи приймає тендер пропозиції зараз (стан ACTIVE і дедлайн не минув)"
+          }
+        }
+      }
+order: 2000

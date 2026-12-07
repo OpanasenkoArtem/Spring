@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tenders"
+method: POST
+headers:
+  Content-Type: text/plain
+body:
+  type: text
+  content: '{"title": "REST тендер: проєктори", "description": "10 проєкторів", "ownerName": "Art", "budget": 250000, "deadline": "{{deadline}}"}'
+scripts:
+  - type: afterResponse
+    code: pm.test("Статус 415", () => pm.response.to.have.status(415));
+    language: text/javascript
+order: 5000

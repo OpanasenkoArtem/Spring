@@ -1,0 +1,58 @@
+$kind: http-request
+name: Часткове оновлення тендеру (RFC 6902 / RFC 7386)
+description: "Змінює лише частину полів. Тип patch визначається заголовком Content-Type: `application/json-patch+json` - масив операцій RFC 6902 (add, remove, replace, move, copy, test); `application/merge-patch+json` - JSON Merge Patch RFC 7386 (значення null видаляє поле). Patch застосовується до представлення TenderRequest, тому змінити id, стан чи посилання через PATCH неможливо. Після застосування patch результат повністю валідується."
+url: "{{baseUrl}}/api/tenders/:id"
+method: PATCH
+headers:
+  Content-Type: application/json-patch+json
+  Accept: "*/*"
+pathVariables:
+  - key: id
+    value: "1"
+    disabled: false
+    description: Ідентифікатор тендеру
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      }
+body:
+  type: json
+  content: |-
+    [
+      {
+        "op": "replace",
+        "path": "/budget",
+        "value": 450000
+      },
+      {
+        "op": "remove",
+        "path": "/description"
+      }
+    ]
+  $type: |-
+    {
+      "type": "array",
+      "example": [
+        {
+          "op": "replace",
+          "path": "/budget",
+          "value": 450000
+        },
+        {
+          "op": "remove",
+          "path": "/description"
+        }
+      ]
+    }
+settings: {}
+examples: ./.resources/Часткове оновлення тендеру (RFC 6902 - R.resources/examples
+order: 4000

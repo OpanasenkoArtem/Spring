@@ -1,0 +1,20 @@
+$kind: http-example
+name: Тендер видалено, тіла відповіді немає
+request:
+  url: "{{baseUrl}}/api/tenders/:id"
+  method: DELETE
+  pathVariables:
+    - key: id
+      value: "1"
+      disabled: false
+      description: Ідентифікатор тендеру
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 204
+  statusText: No Content
+  body:
+    type: text
+    content: ""
+order: 1000

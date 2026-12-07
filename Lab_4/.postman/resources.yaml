@@ -1,0 +1,16 @@
+# Use this workspace to collaborate
+workspace:
+  id: 4d8b3ccf-3f7b-449e-83bc-d76290bb4857
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../postman/collections/Tender System API - тести: 20c5e80f-7d5f-41e3-94d0-d5bd51873a64
+
+localResources:
+  specs:
+    - ../postman/specs/Tender System API/api-docs.json
+resourceNameMappings:
+  specs:
+    - ../postman/specs/Tender System API/api-docs.json: Tender System API

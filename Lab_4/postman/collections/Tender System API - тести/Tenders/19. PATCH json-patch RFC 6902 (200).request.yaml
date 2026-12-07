@@ -1,0 +1,32 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tenders/{{tenderId}}"
+method: PATCH
+headers:
+  Content-Type: application/json-patch+json
+body:
+  type: text
+  content: |-
+    [
+      {
+        "op": "test",
+        "path": "/ownerName",
+        "value": "Art"
+      },
+      {
+        "op": "replace",
+        "path": "/budget",
+        "value": 450000
+      },
+      {
+        "op": "add",
+        "path": "/description",
+        "value": "Через JSON Patch"
+      }
+    ]
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 200", () => pm.response.to.have.status(200));
+      pm.test("Операції застосовано", () => { const j = pm.response.json(); pm.expect(j.budget).to.eql(450000); pm.expect(j.description).to.eql("Через JSON Patch"); pm.expect(j.title).to.eql("Назва через merge patch"); });
+    language: text/javascript
+order: 19000

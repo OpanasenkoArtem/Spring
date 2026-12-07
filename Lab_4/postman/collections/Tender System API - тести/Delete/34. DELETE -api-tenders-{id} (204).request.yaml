@@ -1,0 +1,11 @@
+$kind: http-request
+name: 34. DELETE /api/tenders/{id} (204)
+url: "{{baseUrl}}/api/tenders/{{tenderId}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 204", () => pm.response.to.have.status(204));
+      pm.test("Тіла немає", () => pm.expect(pm.response.text()).to.eql(""));
+    language: text/javascript
+order: 1000

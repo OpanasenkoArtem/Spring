@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tenders?page=1&size=2&sortBy=id"
+method: GET
+queryParams:
+  page: "1"
+  size: "2"
+  sortBy: id
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 200", () => pm.response.to.have.status(200));
+      const j = pm.response.json();
+      pm.test("Друга сторінка", () => { pm.expect(j.page).to.eql(1); pm.expect(j.totalPages).to.be.at.least(2); pm.expect(j.content[0].id).to.be.above(2); });
+    language: text/javascript
+order: 11000

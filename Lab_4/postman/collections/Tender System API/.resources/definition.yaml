@@ -1,0 +1,4 @@
+$kind: collection
+description: RESTful вебсервіс системи проведення тендерів. Помилки повертаються у форматі RFC 9457 (application/problem+json) з полями status, title, detail. Функції безпеки не реалізовані.
+variables:
+  baseUrl: http://localhost:8080

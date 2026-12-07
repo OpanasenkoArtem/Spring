@@ -1,0 +1,13 @@
+$kind: collection
+description: Запускати Collection Runner зверху вниз. Потрібен запущений застосунок на {{baseUrl}}.
+variables:
+  baseUrl: http://localhost:8080
+  tenderId: ""
+  proposalId: ""
+  deadline: ""
+scripts:
+  - type: http:beforeRequest
+    code: |-
+      const d = new Date(Date.now() + 30*24*3600*1000);
+      pm.collectionVariables.set("deadline", d.toISOString().slice(0,10));
+    language: text/javascript

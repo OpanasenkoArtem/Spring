@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Біни</title><style>body{font-family:sans-serif;}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px;text-align:left}.err{color:#b00020}.ok{color:#1b7f2a}label{display:block;margin:8px 0 2px}input,textarea{width:100%;box-sizing:border-box;padding:6px}nav a{margin-right:12px}.actions form{display:inline-block;margin:4px 8px 4px 0}.box{border:1px solid #ccc;padding:8px 12px;margin:12px 0}</style></head>
+<body>
+<nav><a th:href="@{/tenders}">Тендери</a><a th:href="@{/tenders/new}">Створити тендер</a><a th:href="@{/owner}">Кабінет власника</a><a th:href="@{/beans}">Біни</a></nav>
+<h1>singleton: TenderService</h1>
+<p>Виклик 1: <b th:text="${singleton1}"></b>; виклик 2: <b th:text="${singleton2}"></b>;
+<h2>prototype: ProposalReference</h2>
+<p>Виклик 1: <b th:text="${prototype1}"></b><br>
+   Виклик 2: <b th:text="${prototype2}"></b><br>
+</body>
+</html>

@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tenders?q=ноутбуків&page=0&size=2"
+method: GET
+queryParams:
+  q: ноутбуків
+  page: "0"
+  size: "2"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус 200", () => pm.response.to.have.status(200));
+      const j = pm.response.json();
+      pm.test("Поля сторінки", () => pm.expect(j).to.have.all.keys("content","page","size","totalElements","totalPages"));
+      pm.test("size застосовано", () => { pm.expect(j.size).to.eql(2); pm.expect(j.content.length).to.be.at.most(2); });
+      pm.test("Усі знайдені містять ключове слово", () => j.content.forEach(t => pm.expect((t.title + " " + (t.description||"")).toLowerCase()).to.include("ноутбуків")));
+    language: text/javascript
+order: 9000
