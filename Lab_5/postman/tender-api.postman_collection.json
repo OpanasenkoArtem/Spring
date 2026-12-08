@@ -1,0 +1,1402 @@
+{
+  "info": {
+    "name": "Tender System API - тести",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Запускати Collection Runner зверху вниз. Потрібен запущений застосунок на {{baseUrl}}."
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const d = new Date(Date.now() + 30*24*3600*1000);",
+          "pm.collectionVariables.set(\"deadline\", d.toISOString().slice(0,10));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "tenderId",
+      "value": ""
+    },
+    {
+      "key": "proposalId",
+      "value": ""
+    },
+    {
+      "key": "deadline",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Tenders",
+      "item": [
+        {
+          "name": "1. POST /api/tenders - створення (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Є заголовок Location\", () => pm.response.to.have.header(\"Location\"));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Нова чернетка\", () => { pm.expect(j.status).to.eql(\"DRAFT\"); pm.expect(j.acceptingProposals).to.eql(false); pm.expect(j.title).to.eql(\"REST тендер: проєктори\"); });",
+                  "pm.collectionVariables.set(\"tenderId\", j.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"REST тендер: проєктори\",\n  \"description\": \"10 проєкторів\",\n  \"ownerName\": \"Art\",\n  \"budget\": 250000,\n  \"deadline\": \"{{deadline}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "2. POST - порожня назва, бюджет < 0 (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Формат помилки problem+json\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\"); const j = pm.response.json(); pm.expect(j.status).to.eql(422); pm.expect(j.detail).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"ownerName\": \"Art\",\n  \"budget\": -5,\n  \"deadline\": \"{{deadline}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "3. POST - дедлайн у минулому (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Формат помилки problem+json\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\"); const j = pm.response.json(); pm.expect(j.status).to.eql(422); pm.expect(j.detail).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"REST тендер: проєктори\",\n  \"description\": \"10 проєкторів\",\n  \"ownerName\": \"Art\",\n  \"budget\": 250000,\n  \"deadline\": \"2020-01-01\"\n}"
+            }
+          }
+        },
+        {
+          "name": "4. POST - битий JSON (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Формат помилки problem+json\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\"); const j = pm.response.json(); pm.expect(j.status).to.eql(400); pm.expect(j.detail).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\": "
+            }
+          }
+        },
+        {
+          "name": "5. POST - неправильний Content-Type (415)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 415\", () => pm.response.to.have.status(415));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\": \"REST тендер: проєктори\", \"description\": \"10 проєкторів\", \"ownerName\": \"Art\", \"budget\": 250000, \"deadline\": \"{{deadline}}\"}"
+            }
+          }
+        },
+        {
+          "name": "6. GET /api/tenders/{id} (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Схема відповіді\", () => pm.expect(pm.response.json()).to.have.all.keys(\"id\",\"title\",\"description\",\"ownerName\",\"budget\",\"deadline\",\"status\",\"shareUrl\",\"acceptingProposals\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/{{tenderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "{{tenderId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "7. GET - неіснуючий id (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Формат помилки problem+json\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\"); const j = pm.response.json(); pm.expect(j.status).to.eql(404); pm.expect(j.detail).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "999999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "8. GET - id не число (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "abc"
+              ]
+            }
+          }
+        },
+        {
+          "name": "9. GET список - пошук + пагінація (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Поля сторінки\", () => pm.expect(j).to.have.all.keys(\"content\",\"page\",\"size\",\"totalElements\",\"totalPages\"));",
+                  "pm.test(\"size застосовано\", () => { pm.expect(j.size).to.eql(2); pm.expect(j.content.length).to.be.at.most(2); });",
+                  "pm.test(\"Усі знайдені містять ключове слово\", () => j.content.forEach(t => pm.expect((t.title + \" \" + (t.description||\"\")).toLowerCase()).to.include(\"ноутбуків\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders?q=ноутбуків&page=0&size=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "ноутбуків"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "2"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "10. GET список - фільтри + сортування (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "const c = pm.response.json().content;",
+                  "pm.test(\"Усі ACTIVE\", () => c.forEach(t => pm.expect(t.status).to.eql(\"ACTIVE\")));",
+                  "pm.test(\"Бюджет у діапазоні\", () => c.forEach(t => pm.expect(t.budget).to.be.within(100000, 2000000)));",
+                  "pm.test(\"Сортування за budget desc\", () => { for (let i = 1; i < c.length; i++) pm.expect(c[i-1].budget).to.be.at.least(c[i].budget); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders?status=ACTIVE&minBudget=100000&maxBudget=2000000&sortBy=budget&order=desc&size=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "ACTIVE"
+                },
+                {
+                  "key": "minBudget",
+                  "value": "100000"
+                },
+                {
+                  "key": "maxBudget",
+                  "value": "2000000"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "budget"
+                },
+                {
+                  "key": "order",
+                  "value": "desc"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "11. GET список - друга сторінка (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Друга сторінка\", () => { pm.expect(j.page).to.eql(1); pm.expect(j.totalPages).to.be.at.least(2); pm.expect(j.content[0].id).to.be.above(2); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders?page=1&size=2&sortBy=id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "2"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "id"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "12. GET список - size=0 (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Формат помилки problem+json\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\"); const j = pm.response.json(); pm.expect(j.status).to.eql(400); pm.expect(j.detail).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders?size=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders"
+              ],
+              "query": [
+                {
+                  "key": "size",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "13. GET список - невідомий status (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders?status=BAD",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "BAD"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "14. GET список - невідоме поле сортування (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Формат помилки problem+json\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\"); const j = pm.response.json(); pm.expect(j.status).to.eql(400); pm.expect(j.detail).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders?sortBy=owner",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders"
+              ],
+              "query": [
+                {
+                  "key": "sortBy",
+                  "value": "owner"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "15. PUT /api/tenders/{id} - повна заміна (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Дані замінено\", () => { const j = pm.response.json(); pm.expect(j.title).to.eql(\"Замінена назва\"); pm.expect(j.budget).to.eql(300000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/{{tenderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "{{tenderId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Замінена назва\",\n  \"description\": \"10 проєкторів\",\n  \"ownerName\": \"Art\",\n  \"budget\": 300000,\n  \"deadline\": \"{{deadline}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "16. PUT - не вистачає полів (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Формат помилки problem+json\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\"); const j = pm.response.json(); pm.expect(j.status).to.eql(422); pm.expect(j.detail).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/{{tenderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "{{tenderId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Лише назва\"\n}"
+            }
+          }
+        },
+        {
+          "name": "17. PUT - неіснуючий id (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Формат помилки problem+json\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\"); const j = pm.response.json(); pm.expect(j.status).to.eql(404); pm.expect(j.detail).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "999999"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"REST тендер: проєктори\",\n  \"description\": \"10 проєкторів\",\n  \"ownerName\": \"Art\",\n  \"budget\": 250000,\n  \"deadline\": \"{{deadline}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "18. PATCH merge-patch RFC 7386 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"title змінено, description видалено, budget не чіпали\", () => { const j = pm.response.json(); pm.expect(j.title).to.eql(\"Назва через merge patch\"); pm.expect(j.description).to.eql(null); pm.expect(j.budget).to.eql(300000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/merge-patch+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/{{tenderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "{{tenderId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Назва через merge patch\",\n  \"description\": null\n}"
+            }
+          }
+        },
+        {
+          "name": "19. PATCH json-patch RFC 6902 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Операції застосовано\", () => { const j = pm.response.json(); pm.expect(j.budget).to.eql(450000); pm.expect(j.description).to.eql(\"Через JSON Patch\"); pm.expect(j.title).to.eql(\"Назва через merge patch\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-patch+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/{{tenderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "{{tenderId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"op\": \"test\",\n    \"path\": \"/ownerName\",\n    \"value\": \"Art\"\n  },\n  {\n    \"op\": \"replace\",\n    \"path\": \"/budget\",\n    \"value\": 450000\n  },\n  {\n    \"op\": \"add\",\n    \"path\": \"/description\",\n    \"value\": \"Через JSON Patch\"\n  }\n]"
+            }
+          }
+        },
+        {
+          "name": "20. PATCH json-patch - remove неіснуючого шляху (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Формат помилки problem+json\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\"); const j = pm.response.json(); pm.expect(j.status).to.eql(400); pm.expect(j.detail).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-patch+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/{{tenderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "{{tenderId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"op\": \"remove\",\n    \"path\": \"/nope\"\n  }\n]"
+            }
+          }
+        },
+        {
+          "name": "21. PATCH json-patch - не масив (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Формат помилки problem+json\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\"); const j = pm.response.json(); pm.expect(j.status).to.eql(400); pm.expect(j.detail).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-patch+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/{{tenderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "{{tenderId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"op\": \"replace\"\n}"
+            }
+          }
+        },
+        {
+          "name": "22. PATCH json-patch - спроба змінити невідоме поле /status (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Формат помилки problem+json\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\"); const j = pm.response.json(); pm.expect(j.status).to.eql(400); pm.expect(j.detail).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-patch+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/{{tenderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "{{tenderId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"op\": \"add\",\n    \"path\": \"/status\",\n    \"value\": \"ACTIVE\"\n  }\n]"
+            }
+          }
+        },
+        {
+          "name": "23. PATCH merge-patch - бюджет -1 (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Формат помилки problem+json\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\"); const j = pm.response.json(); pm.expect(j.status).to.eql(422); pm.expect(j.detail).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/merge-patch+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/{{tenderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "{{tenderId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"budget\": -1\n}"
+            }
+          }
+        },
+        {
+          "name": "24. PATCH - Content-Type application/json (415)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 415\", () => pm.response.to.have.status(415));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/{{tenderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "{{tenderId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"X\"\n}"
+            }
+          }
+        },
+        {
+          "name": "25. PATCH - неіснуючий id (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Формат помилки problem+json\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\"); const j = pm.response.json(); pm.expect(j.status).to.eql(404); pm.expect(j.detail).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/merge-patch+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "999999"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"X\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Proposals",
+      "item": [
+        {
+          "name": "26. POST пропозиція до DRAFT-тендеру (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Формат помилки problem+json\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\"); const j = pm.response.json(); pm.expect(j.status).to.eql(409); pm.expect(j.detail).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/{{tenderId}}/proposals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "{{tenderId}}",
+                "proposals"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bidderName\": \"ТОВ Техно\",\n  \"amount\": 1000\n}"
+            }
+          }
+        },
+        {
+          "name": "27. POST пропозиція до активного тендеру 1 (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Є Location\", () => pm.response.to.have.header(\"Location\"));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Є реєстраційний номер\", () => pm.expect(j.referenceCode).to.match(/^PRP-/));",
+                  "pm.collectionVariables.set(\"proposalId\", j.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/1/proposals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "1",
+                "proposals"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bidderName\": \"ТОВ Техно\",\n  \"amount\": 1400000,\n  \"message\": \"Доставка включена\"\n}"
+            }
+          }
+        },
+        {
+          "name": "28. POST пропозиція - сума 0 (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Формат помилки problem+json\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\"); const j = pm.response.json(); pm.expect(j.status).to.eql(422); pm.expect(j.detail).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/1/proposals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "1",
+                "proposals"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bidderName\": \"ТОВ Техно\",\n  \"amount\": 0\n}"
+            }
+          }
+        },
+        {
+          "name": "29. POST пропозиція від хазяїна тендеру (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Формат помилки problem+json\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\"); const j = pm.response.json(); pm.expect(j.status).to.eql(422); pm.expect(j.detail).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/1/proposals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "1",
+                "proposals"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bidderName\": \"ФІОТ\",\n  \"amount\": 100\n}"
+            }
+          }
+        },
+        {
+          "name": "30. POST пропозиція до неіснуючого тендеру (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Формат помилки problem+json\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\"); const j = pm.response.json(); pm.expect(j.status).to.eql(404); pm.expect(j.detail).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/999999/proposals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "999999",
+                "proposals"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bidderName\": \"A\",\n  \"amount\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "31. GET список пропозицій (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Масив і містить створену\", () => { const a = pm.response.json(); pm.expect(a).to.be.an(\"array\"); pm.expect(a.map(p => p.id)).to.include(Number(pm.collectionVariables.get(\"proposalId\"))); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/1/proposals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "1",
+                "proposals"
+              ]
+            }
+          }
+        },
+        {
+          "name": "32. GET пропозиція за id (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/1/proposals/{{proposalId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "1",
+                "proposals",
+                "{{proposalId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "33. GET неіснуюча пропозиція (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Формат помилки problem+json\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\"); const j = pm.response.json(); pm.expect(j.status).to.eql(404); pm.expect(j.detail).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/1/proposals/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "1",
+                "proposals",
+                "999999"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete",
+      "item": [
+        {
+          "name": "34. DELETE /api/tenders/{id} (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Тіла немає\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/{{tenderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "{{tenderId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "35. DELETE повторно (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Формат помилки problem+json\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\"); const j = pm.response.json(); pm.expect(j.status).to.eql(404); pm.expect(j.detail).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/{{tenderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "{{tenderId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "36. GET після видалення (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Статус 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Формат помилки problem+json\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\"); const j = pm.response.json(); pm.expect(j.status).to.eql(404); pm.expect(j.detail).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenders/{{tenderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenders",
+                "{{tenderId}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

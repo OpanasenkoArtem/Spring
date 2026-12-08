@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title th:text="${tender.title}">Керування тендером</title><style>body{font-family:sans-serif;max-width:860px;margin:20px auto;padding:0 12px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px;text-align:left}.err{color:#b00020}.ok{color:#1b7f2a}label{display:block;margin:8px 0 2px}input,textarea{width:100%;box-sizing:border-box;padding:6px}nav a{margin-right:12px}.actions form{display:inline-block;margin:4px 8px 4px 0}.actions input{width:auto}.box{border:1px solid #ccc;padding:8px 12px;margin:12px 0}</style></head>
+<body>
+<nav><a th:href="@{/tenders}">Тендери</a><a th:href="@{/tenders/new}">Створити тендер</a><a th:href="@{/owner}">Кабінет власника</a><a th:href="@{/beans}">Біни</a></nav>
+<p><a th:href="@{/owner(owner=${owner})}">&larr; Мої тендери</a></p>
+<h1 th:text="${tender.title}">Назва</h1>
+<p th:text="${tender.description} ?: 'Опис відсутній'">Опис</p>
+<p>Бюджет: <b th:text="${tender.budget}"></b> | Дедлайн: <b th:text="${tender.deadline}"></b> |
+   Стан: <b th:text="${tender.status.label}"></b></p>
+<p class="err" th:if="${tender.running and !active}">Дедлайн минув: тендер більше не приймає пропозицій.</p>
+
+<p class="ok" th:if="${success}" th:text="${success}"></p>
+<p class="err" th:if="${error}" th:text="${error}"></p>
+
+<div class="actions">
+    <form th:unless="${tender.running}" th:action="@{/owner/tenders/{id}/start(id=${tender.id})}" method="post">
+        <input type="hidden" name="owner" th:value="${owner}">
+        <button type="submit">Запустити тендер</button>
+    </form>
+    <form th:if="${tender.running}" th:action="@{/owner/tenders/{id}/stop(id=${tender.id})}" method="post">
+        <input type="hidden" name="owner" th:value="${owner}">
+        <button type="submit">Зупинити тендер</button>
+    </form>
+    <form th:action="@{/owner/tenders/{id}/link(id=${tender.id})}" method="post">
+        <input type="hidden" name="owner" th:value="${owner}">
+        <button type="submit">Згенерувати посилання</button>
+    </form>
+    <form th:action="@{/owner/tenders/{id}/delete(id=${tender.id})}" method="post"
+          onsubmit="return confirm('Видалити тендер разом з усіма пропозиціями?')">
+        <input type="hidden" name="owner" th:value="${owner}">
+        <button type="submit">Видалити тендер</button>
+    </form>
+</div>
+
+<div class="box" th:if="${shareUrl}">
+    Посилання на тендер: <a th:href="${shareUrl}" th:text="${shareUrl}">url</a>
+</div>
+
+<h2>Пропозиції</h2>
+<p th:if="${#lists.isEmpty(proposals)}">Пропозицій ще немає.</p>
+<table th:unless="${#lists.isEmpty(proposals)}">
+    <tr><th>Номер</th><th>Учасник</th><th>Сума</th><th>Коментар</th></tr>
+    <tr th:each="p : ${proposals}">
+        <td th:text="${p.referenceCode}"></td>
+        <td th:text="${p.bidderName}"></td>
+        <td th:text="${p.amount}"></td>
+        <td th:text="${p.message}"></td>
+    </tr>
+</table>
+</body>
+</html>
